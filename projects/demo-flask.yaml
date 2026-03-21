@@ -1,0 +1,10 @@
+project_name: todo-api
+description: >
+  Build a simple task manager web app with a Flask backend API and a React frontend.
+  Users can create tasks, mark them complete, edit them, and delete them.
+
+frontend:
+  stack: react
+
+backend:
+  stack: flask
