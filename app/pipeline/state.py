@@ -18,8 +18,13 @@ class RunState(BaseModel):
 
     requirements_markdown: str = ""
     architecture_markdown: str = ""
+
     backend_code_summary: str = ""
     qa_test_summary: str = ""
+
+    # ✅ ADD THESE ↓↓↓
+    code_output: str = ""  # raw LLM output (for debugging)
+    files_generated: int = 0  # number of files written
 
     backend_output_dir: str = ""
     frontend_output_dir: str = ""

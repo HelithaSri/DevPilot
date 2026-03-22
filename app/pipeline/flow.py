@@ -67,14 +67,19 @@ def run_v2_flow(state: RunState) -> RunState:
         context=[requirements_task]
     )
 
+    if state.status == "completed_phase_1":
+        print("[PHASE 2] Code generation started...")
+        from app.pipeline.phase2 import run_phase_2
+        state = run_phase_2(state)
+
     crew = Crew(
-        agents=[planner, requirements_agent, architect],
-        tasks=[planning_task, requirements_task, architecture_task],
-        verbose=True
-    )
+    agents=[planner, requirements_agent, architect],
+    tasks=[planning_task, requirements_task, architecture_task],
+    verbose=True
+)
 
     result = crew.kickoff()
-    result_text = str(result)
+    esult_text = str(result)
 
     state.requirements_markdown = str(requirements_task.output) if requirements_task.output else ""
     state.architecture_markdown = str(architecture_task.output) if architecture_task.output else ""
@@ -83,6 +88,7 @@ def run_v2_flow(state: RunState) -> RunState:
         state.requirements_markdown = result_text
 
     ok, reason = validate_requirements(state.requirements_markdown)
+
     if not ok:
         state.errors.append(reason)
         log_event(state, f"Requirements gate failed: {reason}")
@@ -91,6 +97,12 @@ def run_v2_flow(state: RunState) -> RunState:
         log_event(state, "Requirements gate passed.")
         set_status(state, "completed_phase_1")
 
+        # ✅ NOW CALL PHASE 2 HERE
+        print("[PHASE 2] Code generation started...")
+        from app.pipeline.phase2 import run_phase_2
+        state = run_phase_2(state)
+
     update_costs(state)
     save_run_state(state)
+
     return state
